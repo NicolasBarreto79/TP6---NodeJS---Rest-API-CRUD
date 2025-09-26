@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    container_name: tp_pg
+    restart: always
+    environment:
+      POSTGRES_USER: tpuser
+      POSTGRES_PASSWORD: tppass
+      POSTGRES_DB: api_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  api:
+    build: .
+    container_name: tp_api
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: tpuser
+      DB_PASSWORD: tppass
+      DB_NAME: api_db
+      DB_PORT: 5432
+
+volumes:
+  db_data:
